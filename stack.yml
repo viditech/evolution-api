@@ -1,0 +1,43 @@
+version: "3.8"
+
+services:
+  api:
+    image: evoapicloud/evolution-api:latest
+    ports:
+      - "8092:8080"
+    volumes:
+      - evolution_instances:/evolution/instances
+    networks:
+      - evolution-net
+    depends_on:
+      - redis
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+      placement:
+        constraints:
+          - node.hostname == bot-microcash
+
+  redis:
+    image: redis:latest
+    command: redis-server --appendonly yes
+    volumes:
+      - /root/apps/redis-evolution/data:/data
+    networks:
+      - evolution-net
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+      placement:
+        constraints:
+          - node.hostname == bot-microcash
+
+volumes:
+  evolution_instances:
+  evolution_redis:
+
+networks:
+  evolution-net:
+    driver: overlay
